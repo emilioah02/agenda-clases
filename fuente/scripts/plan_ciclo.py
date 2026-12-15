@@ -15,6 +15,10 @@ Por eso el Big Challenge se termina la semana del 7-dic y todo lo demás se acom
 Aviso del colegio (7-dic): miércoles 16-dic sin clases (salida académica), jueves 17-dic último día de clases,
 viernes 18-dic comida de fin de año. Newton pierde dos de sus tres sesiones de esa semana y Tesla ninguna, así que
 Newton va una sesión atrás hasta la semana del 11-ene (MIXTAS_GRUPO).
+
+Avance real (dicho por Emilio el 15-dic): Newton y Tesla van en la página 61 del diario (Esfera 1, actividades 04–06) y ya
+resolvieron en el cuaderno «PERIMETROS ALGEBRAICOS.ppt», además de «ESTADISTICA, Tablas.ppt» y «MONOMIOS.ppt».
+Tesla cierra la Esfera 1 hoy martes 15 con «Sube nivel» (página 62); Newton la cierra al regresar (viernes 8-ene).
 """
 import datetime as dt
 
@@ -258,7 +262,7 @@ MIXTAS_GRUPO = {
 NOTAS = {
     D(2026, 12, 14): "Newton solo tiene la sesión del martes 15 (miércoles 16 salida académica y viernes 18 sin clases): ese día "
                      "cierra la Esfera 1 con Comprendo, Practico y Aplico, y abre la Esfera 2 al regresar en enero.",
-    D(2027, 1, 4): "Newton abre la Esfera 2 el viernes 8 (Analizo, Reconozco e Investigo), porque en diciembre tuvo dos sesiones menos.",
+    D(2027, 1, 4): "Newton empieza el viernes 8 con «Sube nivel» (página 62) para cerrar la Esfera 1 y abre la Esfera 2 (Analizo, Reconozco e Investigo), porque en diciembre tuvo dos sesiones menos.",
     D(2027, 1, 11): "Newton une en su primera sesión Comprendo, Practico y Aplico de la Esfera 2; con eso los dos grupos quedan parejos.",
 }
 
