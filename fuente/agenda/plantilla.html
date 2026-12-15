@@ -1,0 +1,475 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Agenda de clases Euro</title>
+<meta name="claude:search" content="Agenda diaria de un docente de secundaria. Abre en el día de hoy, dice qué toca en este momento, qué decirle al grupo, qué tarea dejar y qué falta en Algebraix. Tarjetas por clase con minuto a minuto y lista de verificación que se palomea. También: tablero de pendientes, planificador de clases.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&display=swap" rel="stylesheet">
+<style>
+/* Una columna para leer de pie frente al grupo: fecha arriba, tira de la semana, una tarjeta por clase. */
+:root{
+  --fondo:#f1f3ee; --papel:#ffffff; --tinta:#17231f; --tenue:#5c6b65; --linea:#d5dbd3;
+  --pizarron:#1d5c4c; --pizarron-suave:#e2efe9; --lab:#8a4a12; --lab-suave:#f6e9d8;
+  --hecho:#2f7d4f; --aviso:#8a5a00; --aviso-suave:#fbf0cf;
+  --titulo:"Bricolage Grotesque","Trebuchet MS",sans-serif;
+  --texto:"Atkinson Hyperlegible",Verdana,sans-serif;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    color-scheme:dark;
+    --fondo:#121815; --papel:#1b2420; --tinta:#e7eeea; --tenue:#9db0a8; --linea:#2f3c36;
+    --pizarron:#7fd0b6; --pizarron-suave:#1f3a31; --lab:#eab57a; --lab-suave:#3a2c1b;
+    --hecho:#74c794; --aviso:#f0c860; --aviso-suave:#3a3118;
+  }
+}
+:root[data-theme="dark"]{
+  color-scheme:dark;
+  --fondo:#121815; --papel:#1b2420; --tinta:#e7eeea; --tenue:#9db0a8; --linea:#2f3c36;
+  --pizarron:#7fd0b6; --pizarron-suave:#1f3a31; --lab:#eab57a; --lab-suave:#3a2c1b;
+  --hecho:#74c794; --aviso:#f0c860; --aviso-suave:#3a3118;
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--fondo);color:var(--tinta);font:17px/1.5 var(--texto)}
+main{max-width:760px;margin:0 auto;padding:20px 16px 56px;display:flex;flex-direction:column;gap:18px}
+h1,h2,h3{font-family:var(--titulo);margin:0;text-wrap:balance}
+button{font:inherit;color:inherit;cursor:pointer}
+button:focus-visible,a:focus-visible,input:focus-visible{outline:3px solid var(--pizarron);outline-offset:2px}
+a{color:var(--pizarron)}
+
+.cabeza{display:flex;align-items:center;gap:10px}
+.cabeza h1{flex:1;font-size:clamp(1.5rem,6vw,2.1rem);font-weight:800;line-height:1.1}
+.cabeza small{display:block;font:400 .9rem var(--texto);color:var(--tenue);margin-top:4px}
+.nav{display:flex;gap:6px}
+.nav button{background:var(--papel);border:1px solid var(--linea);border-radius:10px;min-width:44px;height:44px;padding:0 12px;font-weight:700}
+.nav button:disabled{opacity:.35;cursor:default}
+
+.semana{display:grid;grid-template-columns:repeat(5,1fr);gap:6px}
+.semana button{background:var(--papel);border:1px solid var(--linea);border-radius:10px;padding:8px 2px;display:flex;flex-direction:column;align-items:center;gap:2px;min-width:0}
+.semana button[aria-current="true"]{background:var(--pizarron);color:var(--fondo);border-color:var(--pizarron)}
+.semana button:disabled{opacity:.4;cursor:default}
+.semana .d{font-size:.78rem;text-transform:uppercase;letter-spacing:.04em}
+.semana .n{font:800 1.25rem var(--titulo);font-variant-numeric:tabular-nums}
+.semana .p{font-size:.72rem;font-variant-numeric:tabular-nums}
+
+.avance{display:flex;align-items:center;gap:10px;font-size:.92rem;color:var(--tenue)}
+.barra{flex:1;height:8px;background:var(--linea);border-radius:99px;overflow:hidden}
+.barra i{display:block;height:100%;background:var(--hecho);width:0;transition:width .2s}
+@media (prefers-reduced-motion: reduce){.barra i{transition:none}}
+
+.aviso{background:var(--aviso-suave);border-left:5px solid var(--aviso);border-radius:8px;padding:10px 14px}
+.aviso b{color:var(--aviso)}
+
+.ahora{background:var(--pizarron);color:var(--fondo);border-radius:14px;padding:16px 18px;display:flex;flex-direction:column;gap:8px}
+.ahora h2{font-size:1.35rem;font-weight:800;line-height:1.15}
+.ahora p{margin:0}
+.ahora .cuando{font-weight:700;font-variant-numeric:tabular-nums}
+.ahora ul{margin:0;padding-left:20px}
+.ax{background:var(--papel);border:1px solid var(--linea);border-radius:14px;padding:14px 16px;display:flex;flex-direction:column;gap:8px}
+.ax h2{font-size:1.1rem;font-weight:800}
+.ax ul{list-style:none;margin:0;padding:0}
+.ax li{display:flex;gap:4px 12px;flex-wrap:wrap;justify-content:space-between;align-items:baseline;padding:8px 0;border-top:1px solid var(--linea)}
+.ax li span{flex:1 1 220px;min-width:0}
+.ax li.mal b{color:var(--aviso)}
+.ax li a{display:inline-block;padding:6px 0}
+.ax .nota{margin:0;font-size:.88rem;color:var(--tenue)}
+.decir p{margin:0 0 8px;font-size:1.06rem}
+.decir p::before{content:"«"} .decir p::after{content:"»"}
+.decir .cu{font-size:.88rem;font-weight:700;color:var(--tenue);margin:8px 0 4px}
+.decir .cu:first-of-type{margin-top:0}
+.tarea{background:var(--aviso-suave);border-radius:10px;padding:10px 14px}
+.tarea h3{color:var(--aviso)}
+.tarea p{margin:0}
+.clase{background:var(--papel);border:1px solid var(--linea);border-radius:14px;overflow:hidden}
+.clase header{display:flex;gap:14px;align-items:flex-start;padding:14px 16px;border-top:6px solid var(--pizarron);background:var(--pizarron-suave)}
+.clase.tl header{border-top-color:var(--lab);background:var(--lab-suave)}
+.hora{font:800 1.35rem/1.1 var(--titulo);font-variant-numeric:tabular-nums;white-space:nowrap}
+.hora span{display:block;font:400 .85rem var(--texto);color:var(--tenue)}
+.que{flex:1;min-width:0}
+.que h2{font-size:1.2rem;font-weight:800}
+.que p{margin:2px 0 0;color:var(--tenue);font-size:.95rem}
+.chip{display:inline-block;font-size:.78rem;font-weight:700;padding:2px 9px;border-radius:99px;border:1.5px solid currentColor;color:var(--pizarron);margin-right:6px}
+.tl .chip{color:var(--lab)}
+.chip.tent{color:var(--aviso)}
+.cuerpo{padding:14px 16px 16px;display:flex;flex-direction:column;gap:16px}
+.cuerpo h3{font-size:.8rem;font-weight:600;text-transform:uppercase;letter-spacing:.08em;color:var(--tenue);margin-bottom:6px}
+.ppt{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px}
+.ppt li{font-weight:700;overflow-wrap:anywhere}
+.ppt small{display:block;font-weight:400;color:var(--tenue);font-size:.82rem}
+.minutos{display:grid;grid-template-columns:auto 1fr;gap:8px 14px}
+.minutos .m{font-weight:700;font-variant-numeric:tabular-nums;white-space:nowrap;color:var(--pizarron)}
+.tl .minutos .m{color:var(--lab)}
+.lista{display:flex;flex-direction:column;gap:4px}
+.lista .fase{font-size:.78rem;font-weight:700;color:var(--tenue);margin-top:8px}
+.lista .fase:first-child{margin-top:0}
+.lista label{display:flex;gap:12px;align-items:flex-start;padding:8px 10px;border-radius:10px;border:1px solid var(--linea);cursor:pointer}
+.lista input{width:22px;height:22px;margin:2px 0 0;flex:none;accent-color:var(--hecho)}
+.lista label.ok{border-color:transparent;background:var(--fondo);color:var(--tenue);text-decoration:line-through}
+.lista a{display:inline-block;margin-left:6px;font-size:.88rem;text-decoration:underline;white-space:nowrap}
+.vacio{background:var(--papel);border:1px dashed var(--linea);border-radius:14px;padding:22px 16px;color:var(--tenue)}
+.pie{font-size:.85rem;color:var(--tenue);border-top:1px solid var(--linea);padding-top:14px;display:flex;flex-direction:column;gap:6px}
+.pie ul{margin:0;padding-left:18px}
+.pie button{align-self:flex-start;background:none;border:1px solid var(--linea);border-radius:8px;padding:6px 12px;font-size:.85rem}
+@media (max-width:420px){
+  body{font-size:16px}
+  .clase header{flex-direction:column;gap:6px}
+  .hora span{display:inline;margin-left:8px}
+}
+</style>
+</head>
+<body>
+<main>
+  <div class="cabeza">
+    <h1 id="fecha">Agenda de clases<small id="sub"></small></h1>
+    <div class="nav">
+      <button type="button" id="ant" aria-label="Día anterior con clase">‹</button>
+      <button type="button" id="hoy">Hoy</button>
+      <button type="button" id="sig" aria-label="Día siguiente con clase">›</button>
+    </div>
+  </div>
+  <div class="semana" id="semana"></div>
+  <div class="avance"><div class="barra"><i id="barra"></i></div><span id="cuenta"></span></div>
+  <div id="ahora"></div>
+  <section class="ax" id="ax" aria-live="polite"></section>
+  <div id="avisos"></div>
+  <div id="clases" style="display:flex;flex-direction:column;gap:18px"></div>
+  <div class="pie">
+    <b>Próximas fechas</b>
+    <ul id="proximas"></ul>
+    <span id="notaPie"></span>
+    <button type="button" id="limpiar">Desmarcar todo lo de este día</button>
+  </div>
+</main>
+<script id="datos" type="application/json">__DATOS__</script>
+<script>
+(function(){
+  var DATOS = JSON.parse(document.getElementById('datos').textContent);
+  var DIAS = DATOS.dias;
+  var NOM_DIA = ['domingo','lunes','martes','miércoles','jueves','viernes','sábado'];
+  var NOM_MES = ['enero','febrero','marzo','abril','mayo','junio','julio','agosto','septiembre','octubre','noviembre','diciembre'];
+  var POR_FECHA = {};
+  DIAS.forEach(function(d, i){ POR_FECHA[d.f] = i; });
+
+  function el(tag, attrs, hijos){
+    var n = document.createElement(tag);
+    if (attrs) Object.keys(attrs).forEach(function(k){
+      if (k === 'cls') n.className = attrs[k];
+      else if (k === 'txt') n.textContent = attrs[k];
+      else n.setAttribute(k, attrs[k]);
+    });
+    (hijos || []).forEach(function(h){ if (h) n.appendChild(typeof h === 'string' ? document.createTextNode(h) : h); });
+    return n;
+  }
+  function aFecha(s){ var p = s.split('-'); return new Date(+p[0], +p[1]-1, +p[2]); }
+  function iso(d){ return d.getFullYear() + '-' + ('0'+(d.getMonth()+1)).slice(-2) + '-' + ('0'+d.getDate()).slice(-2); }
+  // Palomitas: la verdad está en la base (todos los dispositivos); localStorage es la copia de este aparato.
+  var db = null, baseLista = false, dbDias = {}, cola = Promise.resolve();
+  function local(k){ try { return localStorage.getItem(k) === '1'; } catch(e){ return false; } }
+  function leer(k){
+    var p = k.split('|');
+    if (baseLista && dbDias[p[1]]) return !!dbDias[p[1]][p[2] + '_' + p[3]];
+    return local(k);
+  }
+  function localDelDia(f){
+    var m = {}, pre = 'agenda|' + f + '|';
+    try { for (var i = 0; i < localStorage.length; i++){ var k = localStorage.key(i); if (k.indexOf(pre) === 0 && local(k)) m[k.slice(pre.length).replace('|', '_')] = true; } } catch(e){}
+    return m;
+  }
+  function guardar(k, v){
+    try { if (v) localStorage.setItem(k, '1'); else localStorage.removeItem(k); } catch(e){}
+    if (!db || !baseLista) return;
+    var p = k.split('|');
+    var m = Object.assign({}, dbDias[p[1]] || localDelDia(p[1]));
+    if (v) m[p[2] + '_' + p[3]] = true; else delete m[p[2] + '_' + p[3]];
+    dbDias[p[1]] = m; subir(p[1]);
+  }
+  function subir(f){
+    cola = cola.then(function(){ return db.doc('dias/' + f).set({m: dbDias[f]}); })
+      .catch(function(){ sinNube('No se pudo guardar en la nube; quedó guardado en este dispositivo.'); });
+  }
+  var avisoNube = 'Las palomitas se guardan en este dispositivo.';
+  function sinNube(t){ avisoNube = t; notaPie(); }
+  function clave(f, c, i){ return 'agenda|' + f + '|' + c + '|' + i; }
+  function conteo(dia){
+    var t = 0, h = 0;
+    dia.clases.forEach(function(c, ci){ c.checks.forEach(function(_, i){ t++; if (leer(clave(dia.f, ci, i))) h++; }); });
+    return [h, t];
+  }
+
+  var hoyIso, indiceHoy;
+  function ubicaHoy(){
+    hoyIso = iso(new Date()); indiceHoy = DIAS.length - 1;
+    for (var i = 0; i < DIAS.length; i++) if (DIAS[i].f >= hoyIso){ indiceHoy = i; break; }
+  }
+  ubicaHoy();
+  var actual = indiceHoy;
+
+  function enMin(h){ var p = h.split(':'); return +p[0] * 60 + +p[1]; }
+  function nombreClase(c){ return (c.mat ? 'Matemáticas ' : 'Thinking Lab ') + c.grupo; }
+  function corta(f){ var x = aFecha(f); return NOM_DIA[x.getDay()] + ' ' + x.getDate() + ' de ' + NOM_MES[x.getMonth()]; }
+  function faltan(dia, ci, fase){
+    return dia.clases[ci].checks.filter(function(ch, i){ return ch[0] === fase && !leer(clave(dia.f, ci, i)); }).map(function(ch){ return ch[1]; });
+  }
+  function lista(xs){ return el('ul', null, xs.map(function(x){ return el('li', {txt:x}); })); }
+
+  // Qué toca en este momento. Se vuelve a calcular cada medio minuto.
+  function pintaAhora(){
+    var cont = document.getElementById('ahora'), caja = el('section', {cls:'ahora'});
+    var dia = DIAS[indiceHoy], n = new Date(), m = n.getHours() * 60 + n.getMinutes();
+    function linea(cuando, titulo){ caja.appendChild(el('p', {cls:'cuando', txt:cuando})); caja.appendChild(el('h2', {txt:titulo})); }
+    function previa(d, ci, cuando){
+      var c = d.clases[ci]; linea(cuando, nombreClase(c) + ': ' + c.titulo);
+      var antes = faltan(d, ci, 'Antes');
+      if (antes.length){ caja.appendChild(el('p', {txt:'Antes de entrar:'})); caja.appendChild(lista(antes)); }
+      else if (c.decir.inicio.length) caja.appendChild(el('p', {txt:'Empieza diciendo: «' + c.decir.inicio[0] + '»'}));
+    }
+    if (dia.f < hoyIso) linea('Ciclo terminado', 'Ya no hay clases en la agenda');
+    else if (dia.f > hoyIso) previa(dia, 0, 'Hoy no tienes clase. Sigue: ' + corta(dia.f) + ', ' + dia.clases[0].ini);
+    else {
+      var en = -1, sig = -1;
+      dia.clases.forEach(function(c, ci){
+        if (m >= enMin(c.ini) && m < enMin(c.fin)) en = ci;
+        else if (sig < 0 && m < enMin(c.ini)) sig = ci;
+      });
+      if (en >= 0){
+        var c = dia.clases[en], van = m - enMin(c.ini), b = c.bloques[c.bloques.length - 1];
+        c.bloques.forEach(function(x){ var r = x[0].split('–'); if (van >= +r[0] && van < +r[1]) b = x; });
+        linea('Ahora, minuto ' + van + ' · termina a las ' + c.fin, nombreClase(c));
+        caja.appendChild(el('p', {txt:b[1]}));
+        var dur = enMin(c.fin) - enMin(c.ini), frases = van < 12 ? c.decir.inicio : (dur - van <= 15 ? c.decir.cierre : []);
+        if (frases.length){ caja.appendChild(el('p', {txt:'Diles:'})); caja.appendChild(lista(frases)); }
+      } else if (sig >= 0) previa(dia, sig, 'Sigue a las ' + dia.clases[sig].ini + ' (en ' + (enMin(dia.clases[sig].ini) - m) + ' min)');
+      else {
+        var pend = [];
+        dia.clases.forEach(function(c, ci){ ['En clase', 'Después'].forEach(function(f){ faltan(dia, ci, f).forEach(function(x){ if (f === 'Después' || /lista en Algebraix/.test(x)) pend.push(nombreClase(c) + ': ' + x); }); }); });
+        linea('Terminaron las clases de hoy', pend.length ? 'Para cerrar el día te falta' : 'Cerraste el día completo');
+        if (pend.length) caja.appendChild(lista(pend));
+        var s = DIAS[indiceHoy + 1];
+        if (s) caja.appendChild(el('p', {txt:'Sigue: ' + corta(s.f) + ', ' + s.clases[0].ini + ', ' + nombreClase(s.clases[0]) + '.'}));
+      }
+    }
+    cont.replaceChildren(caja);
+  }
+
+  // Resumen de Algebraix que deja el monitor (scripts/guia_diaria.py). Todo entra como texto.
+  var estado = null, estadoMsg = 'Cargando la última revisión…';
+  function pintaAx(){
+    var s = document.getElementById('ax'), h = [el('h2', {txt:'Algebraix'})], filas = [];
+    function fila(mal, titulo, detalle, url){
+      var l = el('li', {cls: mal ? 'mal' : ''}, [el('span', null, [el('b', {txt:titulo}), ' ' + detalle])]);
+      if (/^https:\/\/c1-eurotexcoco\.algebraix\.com\//.test(url || '')) l.appendChild(el('a', {href:url, target:'_blank', rel:'noopener', txt:'Abrir'}));
+      filas.push(l);
+    }
+    if (!estado) h.push(el('p', {cls:'nota', txt:estadoMsg}));
+    else {
+      var r = new Date(estado.revisado), horas = (Date.now() - r) / 36e5;
+      var cuando = corta(iso(r)) + ' a las ' + r.getHours() + ':' + ('0' + r.getMinutes()).slice(-2);
+      if (estado.falla) fila(true, 'La última revisión falló:', String(estado.falla) + '. Lo de abajo es lo último que se pudo leer.');
+      else if (horas > 80 || (horas > 26 && [1, 2].indexOf(new Date().getDay()) < 0 && [0, 6].indexOf(new Date().getDay()) < 0))
+        fila(true, 'Dato viejo:', 'el monitor no ha corrido. Revisa que la computadora esté encendida.');
+      (estado.listas || []).forEach(function(x){ fila(true, 'Falta pasar lista', 'el ' + corta(x.fecha) + ': ' + x.clases.join(', '), x.url); });
+      (estado.porCalificar || []).forEach(function(x){ fila(true, 'Calificar ' + x.titulo, x.clase + ', faltan ' + x.faltan + ' de ' + x.total + '. Venció el ' + corta(x.vence), x.url); });
+      if (estado.mensajes) fila(true, estado.mensajes + (estado.mensajes === 1 ? ' mensaje' : ' mensajes'), 'sin leer', 'https://c1-eurotexcoco.algebraix.com/bin/t/messaging/inbox/');
+      (estado.proximas || []).forEach(function(x){ fila(false, x.titulo, x.clase + (x.vence < hoyIso ? ', venció el ' : ', vence el ') + corta(x.vence), x.url); });
+      h.push(filas.length ? el('ul', null, filas) : el('p', {txt:'Todo en orden: nada por calificar, listas completas y sin mensajes nuevos.'}));
+      h.push(el('p', {cls:'nota', txt:'Última revisión: ' + cuando + '.'}));
+    }
+    s.replaceChildren.apply(s, h);
+  }
+
+  function pintaSemana(dia){
+    var cont = document.getElementById('semana');
+    cont.replaceChildren();
+    var f = aFecha(dia.f), lunes = new Date(f); lunes.setDate(f.getDate() - ((f.getDay() + 6) % 7));
+    for (var k = 0; k < 5; k++){
+      var d = new Date(lunes); d.setDate(lunes.getDate() + k);
+      var s = iso(d), idx = POR_FECHA[s];
+      var b = el('button', {type:'button'}, [
+        el('span', {cls:'d', txt: NOM_DIA[d.getDay()].slice(0,3)}),
+        el('span', {cls:'n', txt: String(d.getDate())})
+      ]);
+      if (idx === undefined){ b.disabled = true; b.appendChild(el('span', {cls:'p', txt:'sin clase'})); }
+      else {
+        var c = conteo(DIAS[idx]);
+        b.appendChild(el('span', {cls:'p', txt: c[0] + '/' + c[1]}));
+        if (idx === actual) b.setAttribute('aria-current', 'true');
+        (function(j){ b.addEventListener('click', function(){ actual = j; pinta(); }); })(idx);
+      }
+      cont.appendChild(b);
+    }
+  }
+
+  function pintaAvance(dia){
+    var c = conteo(dia);
+    document.getElementById('barra').style.width = (c[1] ? Math.round(100 * c[0] / c[1]) : 0) + '%';
+    document.getElementById('cuenta').textContent = c[0] + ' de ' + c[1] + ' hechos';
+  }
+
+  function tarjeta(dia, c, ci){
+    var chips = [el('span', {cls:'chip', txt: (c.mat ? 'Matemáticas · ' : 'Thinking Lab · ') + c.grupo}),
+                 el('span', {cls:'chip', txt: c.sesion})];
+    if (c.tent) chips.push(el('span', {cls:'chip tent', txt:'fecha tentativa'}));
+    var cab = el('header', null, [
+      el('div', {cls:'hora'}, [c.ini, el('span', {txt:'a ' + c.fin})]),
+      el('div', {cls:'que'}, [el('div', null, chips), el('h2', {txt: c.titulo}), el('p', {txt: 'Tema: ' + c.tema})])
+    ]);
+    var cuerpo = el('div', {cls:'cuerpo'});
+    if (c.ppts.length){
+      cuerpo.appendChild(el('div', null, [
+        el('h3', {txt:'Presentación'}),
+        el('ul', {cls:'ppt'}, c.ppts.map(function(p){
+          var partes = p.split('\\');
+          return el('li', null, [partes[partes.length - 1], el('small', {txt:'Carpeta ' + partes.slice(0, -1).join(' › ')})]);
+        }))
+      ]));
+    }
+    if (c.tarea) cuerpo.appendChild(el('div', {cls:'tarea'}, [el('h3', {txt:'Tarea para hoy'}), el('p', {txt:c.tarea.texto}),
+      el('p', null, [el('b', {txt:'Se entrega el ' + corta(c.tarea.entrega) + '.'}), ' Sale de: ' + c.tarea.apoyo.join(', ')])]));
+    if (c.decir.inicio.length || c.decir.cierre.length){
+      var di = el('div', {cls:'decir'}, [el('h3', {txt:'Qué decirle al grupo'})]);
+      [['Al empezar', c.decir.inicio], ['Antes de salir', c.decir.cierre]].forEach(function(g){
+        if (!g[1].length) return;
+        di.appendChild(el('div', {cls:'cu', txt:g[0]}));
+        g[1].forEach(function(x){ di.appendChild(el('p', {txt:x})); });
+      });
+      cuerpo.appendChild(di);
+    }
+    var min = el('div', {cls:'minutos'});
+    c.bloques.forEach(function(b){ min.appendChild(el('div', {cls:'m', txt:'min ' + b[0]})); min.appendChild(el('div', {txt: b[1]})); });
+    cuerpo.appendChild(el('div', null, [el('h3', {txt:'Minuto a minuto'}), min]));
+
+    var lista = el('div', {cls:'lista'}), fase = '';
+    // Se muestran por momento, pero cada una conserva su número original (con él se guarda la palomita).
+    var orden = ['Antes', 'En clase', 'Después'];
+    c.checks.map(function(ch, i){ return i; }).sort(function(a, b){ return orden.indexOf(c.checks[a][0]) - orden.indexOf(c.checks[b][0]) || a - b; }).forEach(function(i){
+      var ch = c.checks[i];
+      if (ch[0] !== fase){ fase = ch[0]; lista.appendChild(el('div', {cls:'fase', txt: fase})); }
+      var id = 'c' + ci + '_' + i, k = clave(dia.f, ci, i);
+      var caja = el('input', {type:'checkbox', id: id});
+      caja.checked = leer(k);
+      var texto = el('span', null, [ch[1]]);
+      if (ch[2]) texto.appendChild(el('a', {href: ch[2], target:'_blank', rel:'noopener', txt:'Abrir Algebraix'}));
+      var lab = el('label', {for: id, cls: caja.checked ? 'ok' : ''}, [caja, texto]);
+      caja.addEventListener('change', function(){
+        guardar(k, caja.checked); lab.className = caja.checked ? 'ok' : '';
+        pintaAvance(dia); pintaSemana(dia); pintaAhora();
+      });
+      lista.appendChild(lab);
+    });
+    cuerpo.appendChild(el('div', null, [el('h3', {txt:'Lista de verificación'}), lista]));
+    return el('section', {cls:'clase' + (c.mat ? '' : ' tl')}, [cab, cuerpo]);
+  }
+
+  function notaPie(){
+    document.getElementById('notaPie').textContent = 'Las presentaciones están en ' + DATOS.base + '. ' + avisoNube + ' Generada el ' + DATOS.generado + '.';
+  }
+
+  function pinta(quieto){
+    var dia = DIAS[actual], f = aFecha(dia.f);
+    var titulo = document.getElementById('fecha');
+    var cuando = dia.f === hoyIso ? 'Hoy' : (actual === indiceHoy && dia.f > hoyIso ? 'Tu siguiente día de clase' : '');
+    titulo.replaceChildren(
+      document.createTextNode(NOM_DIA[f.getDay()].charAt(0).toUpperCase() + NOM_DIA[f.getDay()].slice(1) + ' ' + f.getDate() + ' de ' + NOM_MES[f.getMonth()]),
+      el('small', {txt: (cuando ? cuando + ' · ' : '') + dia.clases.length + (dia.clases.length === 1 ? ' clase' : ' clases') +
+        ' · de ' + dia.clases[0].ini + ' a ' + dia.clases[dia.clases.length - 1].fin})
+    );
+    document.getElementById('ant').disabled = actual === 0;
+    document.getElementById('sig').disabled = actual === DIAS.length - 1;
+    pintaSemana(dia); pintaAvance(dia);
+
+    var av = document.getElementById('avisos'); av.replaceChildren();
+    dia.avisos.forEach(function(a){ av.appendChild(el('p', {cls:'aviso'}, [el('b', {txt:'Pendiente: '}), a])); });
+
+    var cont = document.getElementById('clases'); cont.replaceChildren();
+    dia.clases.forEach(function(c, ci){ cont.appendChild(tarjeta(dia, c, ci)); });
+
+    var prox = document.getElementById('proximas'); prox.replaceChildren();
+    var n = 0;
+    DIAS.forEach(function(d){
+      if (d.f > dia.f && n < 4) d.avisos.forEach(function(a){
+        var x = aFecha(d.f); n++;
+        prox.appendChild(el('li', {txt: x.getDate() + ' de ' + NOM_MES[x.getMonth()] + ': ' + a}));
+      });
+    });
+    if (!n) prox.appendChild(el('li', {txt:'Sin fechas registradas.'}));
+    notaPie(); pintaAhora(); pintaAx();
+    if (quieto !== true) window.scrollTo(0, 0);
+  }
+
+  document.getElementById('ant').addEventListener('click', function(){ if (actual > 0){ actual--; pinta(); } });
+  document.getElementById('sig').addEventListener('click', function(){ if (actual < DIAS.length - 1){ actual++; pinta(); } });
+  document.getElementById('hoy').addEventListener('click', function(){ ubicaHoy(); actual = indiceHoy; pinta(); });
+  document.getElementById('limpiar').addEventListener('click', function(){
+    var dia = DIAS[actual];
+    dia.clases.forEach(function(c, ci){ c.checks.forEach(function(_, i){ guardar(clave(dia.f, ci, i), false); }); });
+    pinta();
+  });
+  pinta();
+
+  // Al cambiar el día (o al volver a la pestaña) la agenda se mueve sola a lo que toca.
+  function pulso(){
+    if (iso(new Date()) !== hoyIso){ ubicaHoy(); actual = indiceHoy; pinta(); }
+    else pintaAhora();
+  }
+  setInterval(pulso, 30000);
+  document.addEventListener('visibilitychange', function(){ if (!document.hidden) pulso(); });
+
+  // El monitor escribe el resumen en la descripción de un archivo privado de Drive (scripts/guia_diaria.py, compacto).
+  var ARCHIVO = '192eY5vUD8Lo3HmNVrLN-YiwKa6N73TRc', AX = 'https://c1-eurotexcoco.algebraix.com/bin/t/';
+  function abre(texto){
+    var d = JSON.parse(texto);
+    function act(x){ return {titulo:x[1], clase:x[2], vence:x[3], faltan:x[4], total:x[5], url: AX + 'homework/grades/?action_id=' + encodeURIComponent(x[0])}; }
+    return {revisado:d.r, mensajes:d.m, falla:d.f, porCalificar:d.c.map(act), proximas:d.p.map(act),
+      listas:d.l.map(function(x){ return {fecha:x[0], clases:x[1], url: AX + 'attendance/default/?date=' + encodeURIComponent(x[0].split('-').reverse().join('/'))}; })};
+  }
+  function sinDatos(t){ if (!estado){ estadoMsg = t; pintaAx(); } }
+  function conectaAx(){
+    if (window.agendaApp){ // versión instalada desde GitHub Pages (app/index.html)
+      var lee = function(){
+        window.agendaApp.estado().then(function(t){ estado = abre(t); pintaAx(); })
+          .catch(function(){ sinDatos('No se pudo leer la revisión de Algebraix. Revisa tu internet.'); });
+        window.agendaApp.hayNueva().then(function(si){ if (si) location.reload(); }).catch(function(){});
+      };
+      lee(); setInterval(lee, 600000);
+      document.addEventListener('visibilitychange', function(){ if (!document.hidden) lee(); });
+      return;
+    }
+    if (!(window.claude && window.claude.use)){ sinDatos('Abre la agenda desde claude.ai para ver lo de Algebraix.'); return; }
+    var reloj = setTimeout(function(){ sinDatos('Sigo esperando a Google Drive. Si Claude pide permiso, acéptalo.'); }, 12000);
+    window.claude.use('mcp').then(function(mcp){
+      if (!mcp){ clearTimeout(reloj); sinDatos('Abre la agenda con tu cuenta de Claude para ver lo de Algebraix.'); return; }
+      mcp.watchTool('Google Drive', 'get_file_metadata', {fileId: ARCHIVO, excludeContentSnippets: true}, function(ev){
+        clearTimeout(reloj);
+        if (ev.type !== 'data'){ if (ev.type === 'error') sinDatos('No se pudo leer el resumen en Google Drive. Revisa en Claude que el conector de Google Drive esté activo.'); return; }
+        try {
+          var r = ev.result.payload; if (typeof r === 'string') r = JSON.parse(r);
+          estado = abre(r.description); pintaAx();
+        } catch(e){ sinDatos('El resumen de Algebraix llegó incompleto. Se corrige en la siguiente revisión.'); }
+      }, {refetchInterval: 600000});
+    }).catch(function(){ clearTimeout(reloj); sinDatos('No se pudo conectar con Google Drive.'); });
+  }
+  conectaAx();
+
+  function conecta(){
+    if (!(window.claude && window.claude.use)) return;
+    window.claude.use('db').then(function(x){
+      if (!x) return;
+      db = x;
+      db.collection('dias').onSnapshot(function(q){
+        if (q.metadata && q.metadata.fromCache && !baseLista) return;
+        var nuevo = {}; q.docs.forEach(function(d){ nuevo[d.id] = d.data().m || {}; });
+        var primera = !baseLista; dbDias = nuevo; baseLista = true;
+        avisoNube = 'Las palomitas se guardan en tu cuenta y se ven en todos tus dispositivos.';
+        // Lo ya palomeado en este aparato sube una vez, solo en días que la nube no tiene.
+        if (primera) DIAS.forEach(function(d){ if (!dbDias[d.f]){ var m = localDelDia(d.f); if (Object.keys(m).length){ dbDias[d.f] = m; subir(d.f); } } });
+        pinta(true);
+      }, function(){ sinNube('No se pudo leer la nube; las palomitas quedan en este dispositivo.'); });
+    }).catch(function(){ sinNube('No se pudo conectar; las palomitas quedan en este dispositivo.'); });
+  }
+  conecta();
+})();
+</script>
+</body>
+</html>
