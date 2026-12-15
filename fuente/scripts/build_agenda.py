@@ -47,6 +47,8 @@ AVISOS = {
                       "Hoy se entrega la planeación del 7 de enero al 5 de marzo.",
                       "El pago de las clases de hoy llega en la primera quincena de enero.",
                       "Puede haber reunión o capacitación entre el 4 y el 6 de enero: esperar confirmación."],
+    D(2027, 1, 8): ["Revisar en UNOi las Keys del Big Challenge de quien no las había hecho al 15-dic (11 en Tesla, 13 en Newton) y capturar en Algebraix: promedio de UNOi o 0 si siguen sin hacerlas (python3 / node scripts/ax).",
+                    "Capturar «A2. Esfera 1» cuando cada grupo termine la página 63."],
     D(2027, 2, 9): ["Pedir a coordinación la fecha exacta del examen (periodo del 17 al 24 de febrero)."],
     D(2027, 2, 16): ["Mañana inician los exámenes trimestrales (17 al 24 de febrero)."],
     D(2027, 3, 4): ["Mañana termina el 2do trimestre: todas las calificaciones deben estar en Algebraix."],
